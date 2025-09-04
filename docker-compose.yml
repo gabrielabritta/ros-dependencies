@@ -1,0 +1,28 @@
+version: "3.9"
+
+services:
+  ros_noetic_sim:
+    build: ./ros_noetic_sim
+    container_name: ros_noetic_sim
+    network_mode: host
+    privileged: true
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw   # X11 para GUI do Gazebo
+      - ./ws:/root/ws                      # seu workspace (opcional)
+    command: >
+      bash -lc "
+        source /opt/ros/noetic/setup.bash &&
+        roslaunch gazebo_ros empty_world.launch
+      "
+    # Se for usar uma FC física no container, descomente a linha abaixo e ajuste o device:
+    # devices:
+    #   - /dev/ttyUSB0:/dev/ttyUSB0
+    # Para GPU NVIDIA, você pode usar (compose v3):
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - capabilities: [gpu]
